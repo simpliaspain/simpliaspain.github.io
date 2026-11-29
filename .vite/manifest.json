@@ -1,6 +1,6 @@
 {
-  "_client-DHO-jXkS.js": {
-    "file": "assets/client-DHO-jXkS.js",
+  "_client-D78SM4gg.js": {
+    "file": "assets/client-D78SM4gg.js",
     "name": "client",
     "isDynamicEntry": true,
     "imports": [
@@ -8,16 +8,16 @@
     ]
   },
   "index.html": {
-    "file": "assets/app-C9qEiNFQ.js",
+    "file": "assets/app-_2U6Q-pA.js",
     "name": "app",
     "src": "index.html",
     "isEntry": true,
     "dynamicImports": [
-      "_client-DHO-jXkS.js",
-      "_client-DHO-jXkS.js"
+      "_client-D78SM4gg.js",
+      "_client-D78SM4gg.js"
     ],
     "css": [
-      "assets/app-DrULTMgI.css"
+      "assets/app-DBGR72oz.css"
     ],
     "assets": [
       "assets/despacho-8-DlMtWi0s.webp",
