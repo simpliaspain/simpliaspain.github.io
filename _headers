@@ -13,6 +13,12 @@ https://:branch.:project.pages.dev/*
 /assets/*
   Cache-Control: public, max-age=31536000, immutable
 
+# The chat that clients paste on their own websites (one <script> line).
+# Same name for every version 1 fix, so a short cache: fixes reach every
+# site within the hour.
+/chat/*
+  Cache-Control: public, max-age=3600
+
 /*
   X-Content-Type-Options: nosniff
   Referrer-Policy: strict-origin-when-cross-origin
