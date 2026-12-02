@@ -38,7 +38,8 @@
       'refresh-expired': 'auto',
       callback: function (t) { mandar({ simpliaToken: t }); },
       'expired-callback': function () { mandar({ simpliaCaduco: true }); },
-      'error-callback': function () { mandar({ simpliaFallo: true }); return true; }
+      // El código de Cloudflare (p. ej. 110200 = dominio no autorizado) ayuda a saber qué ha pasado.
+      'error-callback': function (codigo) { mandar({ simpliaFallo: String(codigo || 'error').slice(0, 20) }); return true; }
     });
   };
   // El chat ha gastado el token: se pide otro por si hay que reintentar.
