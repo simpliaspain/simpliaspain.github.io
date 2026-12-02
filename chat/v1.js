@@ -55,7 +55,8 @@
     host.setAttribute('data-simplia-chat', '');
     host.style.cssText = 'all:initial;position:fixed;z-index:2147483000;bottom:0;right:0;width:0;height:0;';
     document.body.appendChild(host);
-    var raiz = host.attachShadow ? host.attachShadow({ mode: 'open' }) : host;
+    if (!host.attachShadow) { host.parentNode.removeChild(host); return; }   // sin Shadow DOM, sin chat
+    var raiz = host.attachShadow({ mode: 'open' });
 
     var css = ':host{all:initial}*{box-sizing:border-box;font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif}' +
       '.boton{position:fixed;right:20px;bottom:20px;width:58px;height:58px;border-radius:50%;border:0;cursor:pointer;background:' + color + ';color:' + tinta +
@@ -85,7 +86,7 @@
       'textarea:focus{border-color:' + color + '}' +
       '.enviar{width:40px;height:40px;border-radius:50%;border:0;background:' + color + ';color:' + tinta + ';cursor:pointer;display:flex;align-items:center;justify-content:center;flex:none}' +
       '.enviar:disabled{opacity:.45;cursor:default}' +
-      '.marca{text-align:center;font-size:11.5px;color:#6B7080;padding:0 0 8px;background:#fff;flex:none}.marca a{color:#6B7080;text-decoration:none}.marca a:hover{text-decoration:underline}' +
+      '.marca{text-align:center;font-size:11.5px;color:#6B7080;padding:0 0 8px;background:#fff;flex:none}.marca a{color:#6B7080;text-decoration:none}.marca a:hover{text-decoration:underline}.marca span{margin:0 6px}' +
       '@media (max-width:480px){.caja{right:0;bottom:0;width:100vw;height:100vh;height:100dvh;border-radius:0}.boton{right:16px;bottom:16px}}' +
       '@media (prefers-reduced-motion:reduce){.caja.abierta,.escribe i{animation:none}.boton{transition:none}}';
 
@@ -100,12 +101,22 @@
       '<div class="lista" aria-live="polite"></div>' +
       '<form class="pie"><textarea rows="1" maxlength="' + MAX + '" placeholder="Escribe tu pregunta" aria-label="Tu mensaje"></textarea>' +
       '<button class="enviar" type="submit" aria-label="Enviar" disabled>' + icoEnviar + '</button></form>' +
-      (cfg.marca ? '<div class="marca"><a href="https://www.simpliaspain.com/?utm_source=chat_web&amp;utm_medium=referral" target="_blank" rel="noopener">Funciona con SimpliaSpain</a></div>' : '') +
-      '</div>';
+      '<div class="marca" hidden></div></div>';
 
     var $ = function (s) { return raiz.querySelector(s); };
     var boton = $('.boton'), caja = $('.caja'), lista = $('.lista'), area = $('textarea'), enviar = $('.enviar'), form = $('form');
     $('.nom').textContent = titulo;
+
+    // Pie: la política de privacidad del cliente (si la ha dado) y, en Gratis, la marca.
+    var pie = $('.marca'), enlaces = [];
+    var priv = String(cfg.privacidad || '');
+    if (/^https:\/\/[^\s"'<>]+$/.test(priv)) enlaces.push(['Privacidad', priv]);
+    if (cfg.marca) enlaces.push(['Funciona con SimpliaSpain', 'https://www.simpliaspain.com/?utm_source=chat_web&utm_medium=referral']);
+    enlaces.forEach(function (e, i) {
+      if (i) { var sep = document.createElement('span'); sep.textContent = '·'; sep.setAttribute('aria-hidden', 'true'); pie.appendChild(sep); }
+      var a = document.createElement('a'); a.href = e[1]; a.target = '_blank'; a.rel = 'noopener'; a.textContent = e[0]; pie.appendChild(a);
+    });
+    if (enlaces.length) pie.hidden = false;
     caja.setAttribute('aria-label', 'Chat de ' + titulo);
     var av = $('.av');
     if (/^https:\/\//.test(cfg.logo || '')) {
@@ -172,7 +183,7 @@
       var punto = document.createElement('div'); punto.className = 'escribe'; punto.innerHTML = '<i></i><i></i><i></i>';
       punto.setAttribute('aria-label', 'Escribiendo'); lista.appendChild(punto); lista.scrollTop = lista.scrollHeight;
       var ctl = window.AbortController ? new AbortController() : null;
-      var reloj = setTimeout(function () { if (ctl) ctl.abort(); }, 45000);
+      var reloj = setTimeout(function () { if (ctl) ctl.abort(); }, 60000);
       fetch(API, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=UTF-8' }, signal: ctl ? ctl.signal : undefined,
         body: JSON.stringify({ clave: clave, sesion: est.sesion, texto: texto, pagina: location.origin + location.pathname }) })
         .then(function (r) { return r.json(); })
