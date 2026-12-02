@@ -83,6 +83,7 @@
       '.a{align-self:flex-start;background:#fff;color:#0A0E1A;border:1px solid #E4E6EA;border-bottom-left-radius:4px}' +
       '.a a{color:inherit;text-decoration:underline}.v a{color:inherit}' +
       '.aviso{align-self:center;font-size:13px;color:#6B7080;text-align:center}.aviso button{font:inherit;color:#0A0E1A;text-decoration:underline;background:none;border:0;cursor:pointer}' +
+      '.sug{display:flex;flex-wrap:wrap;gap:6px;align-self:flex-start;max-width:92%}.sug button{font:inherit;font-size:13.5px;color:' + (claro(color) ? '#0A0E1A' : color) + ';background:#fff;border:1px solid ' + color + ';border-radius:999px;padding:6px 12px;cursor:pointer;text-align:left}.sug button:hover{background:#F0F4FA}.sug button:focus-visible{outline:3px solid ' + color + ';outline-offset:2px}' +
       '.escribe{align-self:flex-start;display:flex;gap:4px;padding:12px;background:#fff;border:1px solid #E4E6EA;border-radius:14px}' +
       '.escribe i{width:7px;height:7px;border-radius:50%;background:#9AA0AE;animation:p 1s infinite}.escribe i:nth-child(2){animation-delay:.15s}.escribe i:nth-child(3){animation-delay:.3s}' +
       '@keyframes p{0%,60%,100%{opacity:.3}30%{opacity:1}}' +
@@ -154,6 +155,19 @@
 
     var ocupado = false;
 
+    // Preguntas sugeridas (las pone el cliente en su panel, hasta 4): solo antes de la primera pregunta.
+    var sugs = Array.isArray(cfg.sugeridas) ? cfg.sugeridas.filter(function (x) { return typeof x === 'string' && x.trim(); }).slice(0, 4) : [];
+    var cajaSug = null;
+    if (sugs.length && !est.mensajes.length) {
+      cajaSug = document.createElement('div'); cajaSug.className = 'sug';
+      sugs.forEach(function (x) {
+        var b = document.createElement('button'); b.type = 'button'; b.textContent = x.trim().slice(0, 80);
+        b.addEventListener('click', function () { if (ocupado) return; area.value = b.textContent; mandar(); });
+        cajaSug.appendChild(b);
+      });
+      lista.appendChild(cajaSug);
+    }
+
     // ---- Cloudflare Turnstile (si está puesto): marco invisible con nuestra página de verificación ----
     var ts = /^[0-9A-Za-z_-]{10,100}$/.test(cfg.turnstile || '') ? cfg.turnstile : '';
     var ver = { marco: null, token: '', esperan: [] };
@@ -216,6 +230,7 @@
       var texto = area.value.trim().slice(0, MAX);
       if (!texto || ocupado) return;
       area.value = ''; ajustar();
+      if (cajaSug) { cajaSug.remove(); cajaSug = null; }
       burbuja('v', texto);
       est.mensajes.push({ r: 'v', t: texto }); persistir();
       pedir(texto);
