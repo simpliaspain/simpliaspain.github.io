@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex, nofollow">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline' https://challenges.cloudflare.com; frame-src https://challenges.cloudflare.com; connect-src https://challenges.cloudflare.com; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>Verificación del chat · SimpliaSpain</title>
+<!--
+  Verificación del chat de SimpliaSpain (Cloudflare Turnstile, SQL 294).
+  La carga /chat/v1.js en un marco invisible, con la clave pública en el «#k=…».
+  Así el widget de Cloudflare solo ve nuestro dominio y vale en la web de cualquier cliente.
+  Manda el token solo a la web que la tiene dentro (y lo ata a ella con cData).
+  Fuente: entregas/2026-12-02-chat-web/chat/verificar/index.html (repositorio de contexto).
+-->
+</head>
+<body>
+<div id="w"></div>
+<script>
+(function () {
+  'use strict';
+  var m = /[#&]k=([0-9A-Za-z_-]{10,100})/.exec(location.hash);
+  if (!m || window.parent === window) return;
+  // La web que tiene este marco: ancestorOrigins (Chrome, Safari) o el Referer (el marco lo pide con «origin»).
+  var padre = '';
+  try {
+    padre = location.ancestorOrigins && location.ancestorOrigins.length ? location.ancestorOrigins[0] : new URL(document.referrer).origin;
+  } catch (e) { padre = ''; }
+  if (!/^https?:\/\/[^\/]+$/.test(padre)) return;   // sin saber a qué web se da el token, no se da
+  var cdata = new URL(padre).hostname.replace(/[^A-Za-z0-9]/g, '-').slice(0, 255);
+  var id = null;
+  function mandar(d) { window.parent.postMessage(d, padre); }
+
+  window.simpliaTurnstile = function () {
+    id = window.turnstile.render('#w', {
+      sitekey: m[1],
+      action: 'chat',
+      cData: cdata,
+      'refresh-expired': 'auto',
+      callback: function (t) { mandar({ simpliaToken: t }); },
+      'expired-callback': function () { mandar({ simpliaCaduco: true }); },
+      'error-callback': function () { mandar({ simpliaFallo: true }); return true; }
+    });
+  };
+  // El chat ha gastado el token: se pide otro por si hay que reintentar.
+  window.addEventListener('message', function (e) {
+    if (e.source === window.parent && e.origin === padre && e.data && e.data.simpliaOtro && id !== null) window.turnstile.reset(id);
+  });
+  var s = document.createElement('script');
+  s.src = 'https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit&onload=simpliaTurnstile';
+  s.async = true;
+  s.onerror = function () { mandar({ simpliaFallo: true }); };
+  document.head.appendChild(s);
+})();
+</script>
+</body>
+</html>

@@ -1,6 +1,8 @@
 /*! Chat de SimpliaSpain v1 · https://www.simpliaspain.com
  * Uso: <script src="https://www.simpliaspain.com/chat/v1.js" data-clave="wc_…" async></script>
  * Sin cookies: la conversación se guarda solo en esta pestaña (sessionStorage) y se borra al cerrarla.
+ * Si está puesto Cloudflare Turnstile, el primer mensaje lleva un token que da nuestra página
+ * /chat/verificar/ en un marco invisible (SQL 294).
  * Fuente: entregas/2026-12-02-chat-web/chat/v1.js (repositorio de contexto de SimpliaSpain).
  */
 (function () {
@@ -16,6 +18,9 @@
   var yo = document.currentScript || document.querySelector('script[data-clave][src*="/chat/v1"]');
   var clave = yo && yo.getAttribute('data-clave');
   if (!clave || !/^wc_[0-9a-f]{24}$/.test(clave)) return;
+  // La página de verificación (Turnstile) se sirve desde el mismo sitio que este script.
+  var BASE = 'https://www.simpliaspain.com';
+  try { BASE = new URL(yo.src, location.href).origin; } catch (e) { /* navegador viejo: la de siempre */ }
 
   // ---- memoria de la pestaña (sin cookies) ----
   var K = 'simplia_chat_' + clave;
@@ -148,13 +153,50 @@
     est.mensajes.forEach(function (m) { burbuja(m.r, m.t); });
 
     var ocupado = false;
+
+    // ---- Cloudflare Turnstile (si está puesto): marco invisible con nuestra página de verificación ----
+    var ts = /^[0-9A-Za-z_-]{10,100}$/.test(cfg.turnstile || '') ? cfg.turnstile : '';
+    var ver = { marco: null, token: '', esperan: [] };
+    function verificarYa() {
+      if (!ts || ver.marco || est.verificada) return;
+      var f = document.createElement('iframe');
+      f.src = BASE + '/chat/verificar/#k=' + encodeURIComponent(ts);
+      f.title = 'Verificación'; f.tabIndex = -1; f.setAttribute('aria-hidden', 'true');
+      f.setAttribute('referrerpolicy', 'origin');   // la página de verificación tiene que saber en qué web está
+      f.style.cssText = 'position:fixed;right:0;bottom:0;width:1px;height:1px;border:0;opacity:0;pointer-events:none';
+      raiz.appendChild(f); ver.marco = f;
+    }
+    function avisarEsperan() { var l = ver.esperan; ver.esperan = []; l.forEach(function (f) { f(); }); }
+    window.addEventListener('message', function (e) {
+      if (!ver.marco || e.source !== ver.marco.contentWindow || e.origin !== BASE || !e.data || typeof e.data !== 'object') return;
+      if (typeof e.data.simpliaToken === 'string' && e.data.simpliaToken) { ver.token = e.data.simpliaToken; avisarEsperan(); }
+      else if (e.data.simpliaCaduco) ver.token = '';
+      else if (e.data.simpliaFallo) avisarEsperan();
+    });
+    // Da el token, o '' si no hay o tarda más de 8 s (entonces decide el servidor). Cada token vale una vez:
+    // después de usarlo se pide otro, por si hay que reintentar.
+    function conToken(cb) {
+      if (!ts || est.verificada) return cb('');
+      verificarYa();
+      var hecho = false;
+      function dar() {
+        if (hecho) return;
+        hecho = true;
+        var t = ver.token; ver.token = '';
+        if (t && ver.marco && ver.marco.contentWindow) ver.marco.contentWindow.postMessage({ simpliaOtro: true }, BASE);
+        cb(t);
+      }
+      if (ver.token) return dar();
+      ver.esperan.push(dar); setTimeout(dar, 8000);
+    }
+
     function abrir(si) {
       caja.classList.toggle('abierta', si);
       boton.setAttribute('aria-expanded', String(si));
       boton.setAttribute('aria-label', si ? 'Cerrar el chat' : 'Abrir el chat');
       if (window.innerWidth <= 480) boton.style.display = si ? 'none' : '';
       est.abierto = si; persistir();
-      if (si) { lista.scrollTop = lista.scrollHeight; setTimeout(function () { area.focus(); }, 50); } else boton.focus();
+      if (si) { verificarYa(); lista.scrollTop = lista.scrollHeight; setTimeout(function () { area.focus(); }, 50); } else boton.focus();
     }
     boton.addEventListener('click', function () { abrir(!caja.classList.contains('abierta')); });
     $('.cerrar').addEventListener('click', function () { abrir(false); });
@@ -178,22 +220,31 @@
       est.mensajes.push({ r: 'v', t: texto }); persistir();
       pedir(texto);
     }
-    function pedir(texto) {
+    function pedir(texto, reintento) {
       ocupado = true; enviar.disabled = true;
       var punto = document.createElement('div'); punto.className = 'escribe'; punto.innerHTML = '<i></i><i></i><i></i>';
       punto.setAttribute('aria-label', 'Escribiendo'); lista.appendChild(punto); lista.scrollTop = lista.scrollHeight;
-      var ctl = window.AbortController ? new AbortController() : null;
-      var reloj = setTimeout(function () { if (ctl) ctl.abort(); }, 60000);
-      fetch(API, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=UTF-8' }, signal: ctl ? ctl.signal : undefined,
-        body: JSON.stringify({ clave: clave, sesion: est.sesion, texto: texto, pagina: location.origin + location.pathname }) })
-        .then(function (r) { return r.json(); })
-        .then(function (d) {
-          if (d && d.ok && d.texto) { burbuja('a', d.texto); est.mensajes.push({ r: 'a', t: d.texto }); persistir(); }
-          else if (d && d.rechazo === 'ritmo') aviso('Vas muy rápido. Espera unos segundos.', function () { pedir(texto); });
-          else aviso('El chat no está disponible ahora mismo.');
-        })
-        .catch(function () { aviso('No he podido enviar el mensaje.', function () { pedir(texto); }); })
-        .then(function () { clearTimeout(reloj); punto.remove(); ocupado = false; ajustar(); });
+      conToken(function (token) {
+        var ctl = window.AbortController ? new AbortController() : null;
+        var reloj = setTimeout(function () { if (ctl) ctl.abort(); }, 60000);
+        var cuerpo = { clave: clave, sesion: est.sesion, texto: texto, pagina: location.origin + location.pathname };
+        if (token) cuerpo.token = token;
+        fetch(API, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=UTF-8' }, signal: ctl ? ctl.signal : undefined,
+          body: JSON.stringify(cuerpo) })
+          .then(function (r) { return r.json(); })
+          .then(function (d) {
+            if (d && d.ok && d.texto) { est.verificada = true; burbuja('a', d.texto); est.mensajes.push({ r: 'a', t: d.texto }); persistir(); }
+            else if (d && d.rechazo === 'verificar' && !reintento) { est.verificada = false; return 'otra vez'; }
+            else if (d && d.rechazo === 'verificar') aviso('No he podido comprobar la conexión. Recarga la página y vuelve a intentarlo.');
+            else if (d && d.rechazo === 'ritmo') aviso('Vas muy rápido. Espera unos segundos.', function () { pedir(texto); });
+            else aviso('El chat no está disponible ahora mismo.');
+          })
+          .catch(function () { aviso('No he podido enviar el mensaje.', function () { pedir(texto); }); })
+          .then(function (otra) {
+            clearTimeout(reloj); punto.remove(); ocupado = false; ajustar();
+            if (otra === 'otra vez') pedir(texto, true);   // un segundo intento con un token nuevo
+          });
+      });
     }
 
     // En el móvil el chat ocupa toda la pantalla: al cambiar de página empieza cerrado.
