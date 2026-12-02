@@ -19,8 +19,13 @@ También les hacemos una app con la marca del centro para quienes ya trabajan en
 ## Para quién
 Operadores de espacios flexibles de 1 a 15 sedes en España.
 
-## Precio
-A medida para cada centro, según sus sedes y lo que necesite. Se prepara una propuesta después de una llamada de 20 minutos.
+## Precios
+Cuatro planes, todos sin IVA y sin permanencia. Con el plan anual, dos meses gratis.
+- Gratis, 0 €: un asistente que contesta las dudas de la web del centro, en su web. 50 conversaciones al mes.
+- Centro, 39 € al mes (32,50 € al mes en anual): WhatsApp oficial, leads, agenda de visitas y seguimiento. 400 conversaciones al mes, hasta 2 centros. Para coworkings de 1 o 2 sedes.
+- Red, 89 € al mes (74 € al mes en anual): varias sedes y equipo comercial, correo con IA, informe mensual e integraciones. 1.500 conversaciones al mes, hasta 5 centros. Devolución del primer mes si no trae ningún lead.
+- A medida, desde 290 € al mes más puesta en marcha desde 490 €: cadenas y centros grandes, asistente ajustado punto por punto e integración con su CRM.
+Una conversación es una persona que escribe en un día. Los mensajes de pago de WhatsApp los cobra Meta al cliente, sin margen de Simplia.
 
 ## Cliente
 - Oficinas YA! (Madrid): su agente de IA de WhatsApp se llama Laura.
@@ -29,6 +34,7 @@ A medida para cada centro, según sus sedes y lo que necesite. Se prepara una pr
 - [Portada](https://www.simpliaspain.com/)
 - [Cómo funciona](https://www.simpliaspain.com/chatbots-multicanal)
 - [Cómo trabajamos](https://www.simpliaspain.com/como-trabajamos)
+- [Precios y planes](https://www.simpliaspain.com/precios)
 - [Webs para centros](https://www.simpliaspain.com/webs)
 - [Apps para centros](https://www.simpliaspain.com/apps)
 - [Prueba gratis con tu web](https://demo.simpliaspain.com/?o=web)
