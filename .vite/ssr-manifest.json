@@ -32,7 +32,7 @@
     "/assets/oficinasya-DCZI6O70.png"
   ],
   "\u0000/home/runner/work/websimpliaspain/websimpliaspain/node_modules/react-dom/client.js?commonjs-exports": [
-    "/assets/client-C0chbDp7.js"
+    "/assets/client-B9N910c6.js"
   ],
   "\u0000/home/runner/work/websimpliaspain/websimpliaspain/node_modules/react-dom/index.js?commonjs-module": [
     "/assets/despacho-8-DlMtWi0s.webp",
@@ -6131,7 +6131,7 @@
     "/assets/oficinasya-DCZI6O70.png"
   ],
   "node_modules/react-dom/client.js": [
-    "/assets/client-C0chbDp7.js"
+    "/assets/client-B9N910c6.js"
   ],
   "node_modules/react-dom/index.js": [
     "/assets/despacho-8-DlMtWi0s.webp",
@@ -7989,6 +7989,54 @@
     "/assets/simplia-demo-poster-1024-DH3EJkm8.webp",
     "/assets/oficinasya-DCZI6O70.png"
   ],
+  "src/content/legal/1-condiciones-generales.md?raw": [
+    "/assets/despacho-8-DlMtWi0s.webp",
+    "/assets/despacho-8@2x-1uw83Ffy.webp",
+    "/assets/equipo-recorte-na_2VHLw.webp",
+    "/assets/equipo-recorte@2x-BHi-Ihdu.webp",
+    "/assets/equipo-BOLa-K3Q.webp",
+    "/assets/equipo@2x-BzXvrBgt.webp",
+    "/assets/esradio-DCE3nZDZ.webp",
+    "/assets/ieavanzado-DLFwy-fH.webp",
+    "/assets/ieavanzado@2x-BIqGYOj_.webp",
+    "/assets/madridnorte24h-CQSMlvkH.jpg",
+    "/assets/madridnorte24h@2x-nmKLPta1.jpg",
+    "/assets/simplia-demo-1024-BmgMIDe_.mp4",
+    "/assets/simplia-demo-poster-1024-DH3EJkm8.webp",
+    "/assets/oficinasya-DCZI6O70.png"
+  ],
+  "src/content/legal/2-uso-aceptable.md?raw": [
+    "/assets/despacho-8-DlMtWi0s.webp",
+    "/assets/despacho-8@2x-1uw83Ffy.webp",
+    "/assets/equipo-recorte-na_2VHLw.webp",
+    "/assets/equipo-recorte@2x-BHi-Ihdu.webp",
+    "/assets/equipo-BOLa-K3Q.webp",
+    "/assets/equipo@2x-BzXvrBgt.webp",
+    "/assets/esradio-DCE3nZDZ.webp",
+    "/assets/ieavanzado-DLFwy-fH.webp",
+    "/assets/ieavanzado@2x-BIqGYOj_.webp",
+    "/assets/madridnorte24h-CQSMlvkH.jpg",
+    "/assets/madridnorte24h@2x-nmKLPta1.jpg",
+    "/assets/simplia-demo-1024-BmgMIDe_.mp4",
+    "/assets/simplia-demo-poster-1024-DH3EJkm8.webp",
+    "/assets/oficinasya-DCZI6O70.png"
+  ],
+  "src/content/legal/3-encargado-del-tratamiento.md?raw": [
+    "/assets/despacho-8-DlMtWi0s.webp",
+    "/assets/despacho-8@2x-1uw83Ffy.webp",
+    "/assets/equipo-recorte-na_2VHLw.webp",
+    "/assets/equipo-recorte@2x-BHi-Ihdu.webp",
+    "/assets/equipo-BOLa-K3Q.webp",
+    "/assets/equipo@2x-BzXvrBgt.webp",
+    "/assets/esradio-DCE3nZDZ.webp",
+    "/assets/ieavanzado-DLFwy-fH.webp",
+    "/assets/ieavanzado@2x-BIqGYOj_.webp",
+    "/assets/madridnorte24h-CQSMlvkH.jpg",
+    "/assets/madridnorte24h@2x-nmKLPta1.jpg",
+    "/assets/simplia-demo-1024-BmgMIDe_.mp4",
+    "/assets/simplia-demo-poster-1024-DH3EJkm8.webp",
+    "/assets/oficinasya-DCZI6O70.png"
+  ],
   "src/contexts/LanguageContext.tsx": [
     "/assets/despacho-8-DlMtWi0s.webp",
     "/assets/despacho-8@2x-1uw83Ffy.webp",
@@ -8118,6 +8166,38 @@
     "/assets/oficinasya-DCZI6O70.png"
   ],
   "src/lib/cookie-domains.ts": [
+    "/assets/despacho-8-DlMtWi0s.webp",
+    "/assets/despacho-8@2x-1uw83Ffy.webp",
+    "/assets/equipo-recorte-na_2VHLw.webp",
+    "/assets/equipo-recorte@2x-BHi-Ihdu.webp",
+    "/assets/equipo-BOLa-K3Q.webp",
+    "/assets/equipo@2x-BzXvrBgt.webp",
+    "/assets/esradio-DCE3nZDZ.webp",
+    "/assets/ieavanzado-DLFwy-fH.webp",
+    "/assets/ieavanzado@2x-BIqGYOj_.webp",
+    "/assets/madridnorte24h-CQSMlvkH.jpg",
+    "/assets/madridnorte24h@2x-nmKLPta1.jpg",
+    "/assets/simplia-demo-1024-BmgMIDe_.mp4",
+    "/assets/simplia-demo-poster-1024-DH3EJkm8.webp",
+    "/assets/oficinasya-DCZI6O70.png"
+  ],
+  "src/lib/legal-docs.ts": [
+    "/assets/despacho-8-DlMtWi0s.webp",
+    "/assets/despacho-8@2x-1uw83Ffy.webp",
+    "/assets/equipo-recorte-na_2VHLw.webp",
+    "/assets/equipo-recorte@2x-BHi-Ihdu.webp",
+    "/assets/equipo-BOLa-K3Q.webp",
+    "/assets/equipo@2x-BzXvrBgt.webp",
+    "/assets/esradio-DCE3nZDZ.webp",
+    "/assets/ieavanzado-DLFwy-fH.webp",
+    "/assets/ieavanzado@2x-BIqGYOj_.webp",
+    "/assets/madridnorte24h-CQSMlvkH.jpg",
+    "/assets/madridnorte24h@2x-nmKLPta1.jpg",
+    "/assets/simplia-demo-1024-BmgMIDe_.mp4",
+    "/assets/simplia-demo-poster-1024-DH3EJkm8.webp",
+    "/assets/oficinasya-DCZI6O70.png"
+  ],
+  "src/lib/legal-limpiar.ts": [
     "/assets/despacho-8-DlMtWi0s.webp",
     "/assets/despacho-8@2x-1uw83Ffy.webp",
     "/assets/equipo-recorte-na_2VHLw.webp",
@@ -8438,6 +8518,22 @@
     "/assets/oficinasya-DCZI6O70.png"
   ],
   "src/pages/Index.tsx": [
+    "/assets/despacho-8-DlMtWi0s.webp",
+    "/assets/despacho-8@2x-1uw83Ffy.webp",
+    "/assets/equipo-recorte-na_2VHLw.webp",
+    "/assets/equipo-recorte@2x-BHi-Ihdu.webp",
+    "/assets/equipo-BOLa-K3Q.webp",
+    "/assets/equipo@2x-BzXvrBgt.webp",
+    "/assets/esradio-DCE3nZDZ.webp",
+    "/assets/ieavanzado-DLFwy-fH.webp",
+    "/assets/ieavanzado@2x-BIqGYOj_.webp",
+    "/assets/madridnorte24h-CQSMlvkH.jpg",
+    "/assets/madridnorte24h@2x-nmKLPta1.jpg",
+    "/assets/simplia-demo-1024-BmgMIDe_.mp4",
+    "/assets/simplia-demo-poster-1024-DH3EJkm8.webp",
+    "/assets/oficinasya-DCZI6O70.png"
+  ],
+  "src/pages/LegalDoc.tsx": [
     "/assets/despacho-8-DlMtWi0s.webp",
     "/assets/despacho-8@2x-1uw83Ffy.webp",
     "/assets/equipo-recorte-na_2VHLw.webp",
