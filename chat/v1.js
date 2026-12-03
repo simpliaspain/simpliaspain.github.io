@@ -102,7 +102,7 @@
 
     raiz.innerHTML = '<style>' + css + '</style>' +
       '<button class="boton" type="button" aria-label="Abrir el chat" aria-expanded="false">' + icoChat + '</button>' +
-      '<div class="caja" role="dialog" aria-label="Chat"><div class="cab"><span class="av"></span><div class="tit"><div class="nom"></div><div class="sub">Asistente virtual</div></div>' +
+      '<div class="caja" role="dialog" aria-label="Chat"><div class="cab"><span class="av"></span><div class="tit"><div class="nom"></div><div class="sub">Asistente con IA</div></div>' +
       '<button class="cerrar" type="button" aria-label="Cerrar el chat">' + icoX + '</button></div>' +
       '<div class="lista" aria-live="polite"></div>' +
       '<form class="pie"><textarea rows="1" maxlength="' + MAX + '" placeholder="Escribe tu pregunta" aria-label="Tu mensaje"></textarea>' +
@@ -150,6 +150,20 @@
       lista.appendChild(d); lista.scrollTop = lista.scrollHeight;
     }
 
+    // Aviso de IA (art. 50 del Reglamento de IA, 03/12/2026): fijo, encima de la bienvenida, en cada
+    // conversación (el chat no recuerda a nadie entre pestañas, así que siempre es la primera vez).
+    // El centro no lo puede quitar; la bienvenida sí la cambia.
+    (function () {
+      var en = /^en\b/i.test(document.documentElement.lang || '') && !/^es\b/i.test(navigator.language || '');
+      var d = document.createElement('div'); d.className = 'aviso';
+      d.textContent = (en ? 'You are chatting with an AI assistant from ' + titulo + '. It can make mistakes: please confirm anything important with the team.'
+                          : 'Hablas con un asistente de inteligencia artificial de ' + titulo + '. Puede equivocarse: confirma con el equipo lo importante.') + ' ';
+      if (/^https:\/\/[^\s"'<>]+$/.test(priv)) {
+        var a = document.createElement('a'); a.href = priv; a.target = '_blank'; a.rel = 'noopener'; a.textContent = en ? 'Privacy' : 'Privacidad';
+        a.style.color = '#0A0E1A'; d.appendChild(a);
+      }
+      lista.appendChild(d);
+    })();
     burbuja('a', String(cfg.bienvenida || 'Hola, ¿en qué te puedo ayudar?'));
     est.mensajes.forEach(function (m) { burbuja(m.r, m.t); });
 
