@@ -1,6 +1,6 @@
 {
-  "_client-BWVR23oa.js": {
-    "file": "assets/client-BWVR23oa.js",
+  "_client-CUB95Tcj.js": {
+    "file": "assets/client-CUB95Tcj.js",
     "name": "client",
     "isDynamicEntry": true,
     "imports": [
@@ -8,13 +8,13 @@
     ]
   },
   "index.html": {
-    "file": "assets/app-DlBVwtyH.js",
+    "file": "assets/app-BhzUiFHw.js",
     "name": "app",
     "src": "index.html",
     "isEntry": true,
     "dynamicImports": [
-      "_client-BWVR23oa.js",
-      "_client-BWVR23oa.js"
+      "_client-CUB95Tcj.js",
+      "_client-CUB95Tcj.js"
     ],
     "css": [
       "assets/app-CfU8oHqO.css"
