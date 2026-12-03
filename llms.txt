@@ -23,7 +23,7 @@ Operadores de espacios flexibles de 1 a 15 sedes en España.
 Cuatro planes, todos sin IVA y sin permanencia. Con el plan anual, dos meses gratis.
 - Free, 0 €: solo un chat para la web del centro, que contesta las dudas de sus visitas en su propia página (no incluye WhatsApp ni correo). Lo pone el centro: copia un pequeño código desde el panel y lo pega en su web. 1 centro, 50 conversaciones al mes.
 - Individual, 39 € al mes (32,50 € al mes en anual): WhatsApp oficial, correo con IA, leads, agenda de visitas y seguimiento. Hasta 2 centros, 400 conversaciones al mes. Para coworkings de 1 o 2 sedes.
-- Equipo, 89 € al mes (74 € al mes en anual): varias sedes y equipo comercial, agenda avanzada, informe mensual y encuestas a clientes. Hasta 5 centros, 1.500 conversaciones al mes.
+- Equipo, 89 € al mes (74 € al mes en anual): varias sedes y equipo comercial, agenda avanzada, informe mensual, encuestas a clientes y conexión de tu CRM (HubSpot, Pipedrive, webhook, Zapier o Make). Hasta 5 centros, 1.500 conversaciones al mes.
 - A medida, precio según cada caso: cadenas y centros grandes (6 o más centros), asistente ajustado punto por punto, integraciones (Nexudus, OfficeRnD o su CRM) y devolución del primer mes si no trae ningún lead. Se habla en una llamada de 20 minutos.
 Todos los planes usan modelos de IA actualizados. Una conversación es una persona que escribe en un día. Los mensajes de pago de WhatsApp los cobra Meta al cliente, sin margen de Simplia.
 
