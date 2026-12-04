@@ -1,6 +1,6 @@
 {
-  "_client-hsFFfXlV.js": {
-    "file": "assets/client-hsFFfXlV.js",
+  "_client-D3zoC64a.js": {
+    "file": "assets/client-D3zoC64a.js",
     "name": "client",
     "isDynamicEntry": true,
     "imports": [
@@ -8,17 +8,17 @@
     ]
   },
   "index.html": {
-    "file": "assets/app-PhFnEuXu.js",
+    "file": "assets/app-se5xCOem.js",
     "name": "app",
     "src": "index.html",
     "isEntry": true,
     "dynamicImports": [
-      "_client-hsFFfXlV.js",
-      "_client-hsFFfXlV.js",
+      "_client-D3zoC64a.js",
+      "_client-D3zoC64a.js",
       "node_modules/posthog-js/dist/module.mjs"
     ],
     "css": [
-      "assets/app-vhmd7Zru.css"
+      "assets/app-D-WfUNXu.css"
     ],
     "assets": [
       "assets/despacho-8-DlMtWi0s.webp",
