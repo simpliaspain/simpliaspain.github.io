@@ -1,6 +1,6 @@
 {
-  "_client-KAgX0rzu.js": {
-    "file": "assets/client-KAgX0rzu.js",
+  "_client-hsFFfXlV.js": {
+    "file": "assets/client-hsFFfXlV.js",
     "name": "client",
     "isDynamicEntry": true,
     "imports": [
@@ -8,16 +8,17 @@
     ]
   },
   "index.html": {
-    "file": "assets/app-BmzETlfM.js",
+    "file": "assets/app-PhFnEuXu.js",
     "name": "app",
     "src": "index.html",
     "isEntry": true,
     "dynamicImports": [
-      "_client-KAgX0rzu.js",
-      "_client-KAgX0rzu.js"
+      "_client-hsFFfXlV.js",
+      "_client-hsFFfXlV.js",
+      "node_modules/posthog-js/dist/module.mjs"
     ],
     "css": [
-      "assets/app-CkuTdirX.css"
+      "assets/app-vhmd7Zru.css"
     ],
     "assets": [
       "assets/despacho-8-DlMtWi0s.webp",
@@ -35,6 +36,12 @@
       "assets/simplia-demo-poster-1024-DH3EJkm8.webp",
       "assets/oficinasya-DCZI6O70.png"
     ]
+  },
+  "node_modules/posthog-js/dist/module.mjs": {
+    "file": "assets/module-DnmF-B0e.js",
+    "name": "module",
+    "src": "node_modules/posthog-js/dist/module.mjs",
+    "isDynamicEntry": true
   },
   "src/assets/clients/oficinasya.png": {
     "file": "assets/oficinasya-DCZI6O70.png",
