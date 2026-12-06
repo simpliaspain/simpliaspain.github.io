@@ -8,7 +8,7 @@
 - Enseña los despachos libres según el número de personas y manda fotos.
 - Recoge nombre y correo, reserva la visita en la agenda del centro y la recuerda.
 - Avisa al equipo del centro con el resumen de la conversación.
-- El operador lo ve todo en un panel, con un informe semanal.
+- El operador lo ve todo en un panel CRM: los leads, en qué etapa están y su siguiente paso.
 
 ## Webs para centros
 A los centros que ya tienen el agente también les hacemos la web. Lee la misma hoja que el agente: enseña los despachos libres de cada sede con fotos, m², puestos y precio, y cada despacho lleva un botón de WhatsApp donde contesta el agente. Precio con la misma regla que el agente: la décima parte del valor que genera.
@@ -20,19 +20,19 @@ También les hacemos una app con la marca del centro para quienes ya trabajan en
 Operadores de espacios flexibles de 1 a 15 sedes en España.
 
 ## Precios
-Cuatro planes, todos sin IVA y sin permanencia. Con el plan anual, dos meses gratis.
-- Free, 0 €: solo un chat para la web del centro, que contesta las dudas de sus visitas en su propia página (no incluye WhatsApp ni correo). Lo pone el centro: copia un pequeño código desde el panel y lo pega en su web. 1 centro, 50 conversaciones al mes.
-- Individual, 39 € al mes (32,50 € al mes en anual): WhatsApp oficial, agente de correo, leads y agenda de visitas. 1 centro, 400 conversaciones al mes. Para coworkings de una sede.
-- Equipo, 89 € al mes (74 € al mes en anual): varias sedes y equipo comercial, CRM propio, seguimientos automáticos, informe mensual, leads de Idealista, Fotocasa y otros portales y formularios de Meta Ads y Google Ads, encuestas a clientes, conexión de tu CRM (HubSpot, Pipedrive, webhook, Zapier o Make) y sin la marca «Funciona con SimpliaSpain». Hasta 5 centros, 1.500 conversaciones al mes.
-- A medida, precio según cada caso: cadenas y centros grandes (6 o más centros), asistente ajustado punto por punto, puesta a punto con Nexudus, OfficeRnD o su CRM y devolución del primer mes si no trae ningún lead. Se habla en una llamada de 20 minutos.
-Todos los planes usan modelos de IA actualizados. Una conversación es una persona que escribe en un día. Los mensajes de pago de WhatsApp los cobra Meta al cliente, sin margen de Simplia.
+Cuatro planes, todos sin IVA y sin permanencia. Con el plan anual se ahorra hasta un 18 %. Los cuatro incluyen un panel CRM para seguir los leads y sus siguientes pasos.
+- Free, 0 €: un agente solo para la web del centro, que contesta las dudas de sus visitas en su propia página (no incluye WhatsApp ni correo). Lo pone el centro: copia un pequeño código desde el panel y lo pega en su web. 1 centro, 1 usuario, 3.000 créditos de IA al mes.
+- Individual, desde 45 € al mes (37 € al mes en anual): WhatsApp oficial, agente de correo, leads, agenda de visitas y resumen mensual por correo. 1 centro, 1 usuario, desde 5.000 créditos de IA al mes (10.000 por 55 € y 15.000 por 65 €). Para coworkings de una sede.
+- Equipo, 130 € al mes (110 € al mes en anual): varias sedes y equipo comercial, resumen diario por correo, seguimientos automáticos, leads de Idealista, Fotocasa y otros portales y formularios de Meta Ads y Google Ads, encuestas a clientes y conexión de tu CRM (HubSpot, Pipedrive, webhook, Zapier o Make). Hasta 10 centros, 5 usuarios y 30.000 créditos de IA al mes para todo el equipo.
+- A medida, precio según cada caso: todo lo de Equipo, reunión mensual de resultados (lo que te ha traído el agente), puesta a punto con Nexudus, OfficeRnD o tu CRM hecha por nosotros, usuarios sin límite y devolución del primer mes si no trae ningún lead. Se habla en una videollamada de 30 minutos.
+Todos los planes usan modelos de IA actualizados. Los créditos de IA miden lo que trabaja el agente: contestar a una persona en un día gasta 100. Los mensajes de pago de WhatsApp los cobra Meta al cliente, sin margen de Simplia.
 
 ## Cliente
 - Oficinas YA! (Madrid): su agente de IA de WhatsApp se llama Laura.
 
 ## Enlaces
 - [Portada](https://www.simpliaspain.com/)
-- [Cómo funciona](https://www.simpliaspain.com/chatbots-multicanal)
+- [Cómo funciona](https://www.simpliaspain.com/agentes-multicanal)
 - [Cómo trabajamos](https://www.simpliaspain.com/como-trabajamos)
 - [Precios y planes](https://www.simpliaspain.com/precios)
 - [Webs para centros](https://www.simpliaspain.com/webs)

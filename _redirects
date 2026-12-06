@@ -9,3 +9,7 @@
 #
 # The apex simpliaspain.com -> www redirect is a Cloudflare Redirect Rule
 # on the zone, not a line here: this file only sees paths, not hosts.
+
+# 06/12/2026: «chatbot» became «agente», in the address too.
+/chatbots-multicanal   /agentes-multicanal   301
+/chatbots-multicanal/  /agentes-multicanal   301
