@@ -1,6 +1,6 @@
 {
-  "_client-58W-YhMY.js": {
-    "file": "assets/client-58W-YhMY.js",
+  "_client-CMxVr-XD.js": {
+    "file": "assets/client-CMxVr-XD.js",
     "name": "client",
     "isDynamicEntry": true,
     "imports": [
@@ -8,13 +8,13 @@
     ]
   },
   "index.html": {
-    "file": "assets/app-Qsl5MYEq.js",
+    "file": "assets/app-DTVZDCcV.js",
     "name": "app",
     "src": "index.html",
     "isEntry": true,
     "dynamicImports": [
-      "_client-58W-YhMY.js",
-      "_client-58W-YhMY.js",
+      "_client-CMxVr-XD.js",
+      "_client-CMxVr-XD.js",
       "node_modules/posthog-js/dist/module.mjs"
     ],
     "css": [
