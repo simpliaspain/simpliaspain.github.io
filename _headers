@@ -19,6 +19,13 @@ https://:branch.:project.pages.dev/*
 /chat/*
   Cache-Control: public, max-age=3600
 
+# The plans for the client panel (panel.simpliaspain.com reads it from the
+# browser). Public data, so any origin may read it; short cache so a price
+# change reaches the panel within minutes.
+/planes.json
+  Access-Control-Allow-Origin: *
+  Cache-Control: public, max-age=300
+
 /*
   X-Content-Type-Options: nosniff
   Referrer-Policy: strict-origin-when-cross-origin
