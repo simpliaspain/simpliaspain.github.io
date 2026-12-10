@@ -1,6 +1,6 @@
 {
-  "_client-DWfcGWip.js": {
-    "file": "assets/client-DWfcGWip.js",
+  "_client-CNSCo2q1.js": {
+    "file": "assets/client-CNSCo2q1.js",
     "name": "client",
     "isDynamicEntry": true,
     "imports": [
@@ -8,17 +8,17 @@
     ]
   },
   "index.html": {
-    "file": "assets/app-Ci8xskxH.js",
+    "file": "assets/app-FBgfKy-_.js",
     "name": "app",
     "src": "index.html",
     "isEntry": true,
     "dynamicImports": [
-      "_client-DWfcGWip.js",
-      "_client-DWfcGWip.js",
+      "_client-CNSCo2q1.js",
+      "_client-CNSCo2q1.js",
       "node_modules/posthog-js/dist/module.mjs"
     ],
     "css": [
-      "assets/app-1uklW3Yf.css"
+      "assets/app-CtK7fyA5.css"
     ],
     "assets": [
       "assets/despacho-8-DlMtWi0s.webp",

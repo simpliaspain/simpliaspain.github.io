@@ -26,6 +26,11 @@ https://:branch.:project.pages.dev/*
   Access-Control-Allow-Origin: *
   Cache-Control: public, max-age=300
 
+# The plans inside the client panel: only the panel may frame this page.
+/planes-panel
+  Content-Security-Policy: frame-ancestors https://panel.simpliaspain.com http://localhost:8777
+  X-Robots-Tag: noindex
+
 /*
   X-Content-Type-Options: nosniff
   Referrer-Policy: strict-origin-when-cross-origin
