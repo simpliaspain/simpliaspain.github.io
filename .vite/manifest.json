@@ -1,6 +1,6 @@
 {
-  "_client-DVEZ54R8.js": {
-    "file": "assets/client-DVEZ54R8.js",
+  "_client-DWfcGWip.js": {
+    "file": "assets/client-DWfcGWip.js",
     "name": "client",
     "isDynamicEntry": true,
     "imports": [
@@ -8,13 +8,13 @@
     ]
   },
   "index.html": {
-    "file": "assets/app-By1QU4u1.js",
+    "file": "assets/app-Ci8xskxH.js",
     "name": "app",
     "src": "index.html",
     "isEntry": true,
     "dynamicImports": [
-      "_client-DVEZ54R8.js",
-      "_client-DVEZ54R8.js",
+      "_client-DWfcGWip.js",
+      "_client-DWfcGWip.js",
       "node_modules/posthog-js/dist/module.mjs"
     ],
     "css": [
