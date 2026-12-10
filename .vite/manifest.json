@@ -1,6 +1,6 @@
 {
-  "_client-CMxVr-XD.js": {
-    "file": "assets/client-CMxVr-XD.js",
+  "_client-DVEZ54R8.js": {
+    "file": "assets/client-DVEZ54R8.js",
     "name": "client",
     "isDynamicEntry": true,
     "imports": [
@@ -8,13 +8,13 @@
     ]
   },
   "index.html": {
-    "file": "assets/app-DTVZDCcV.js",
+    "file": "assets/app-By1QU4u1.js",
     "name": "app",
     "src": "index.html",
     "isEntry": true,
     "dynamicImports": [
-      "_client-CMxVr-XD.js",
-      "_client-CMxVr-XD.js",
+      "_client-DVEZ54R8.js",
+      "_client-DVEZ54R8.js",
       "node_modules/posthog-js/dist/module.mjs"
     ],
     "css": [
