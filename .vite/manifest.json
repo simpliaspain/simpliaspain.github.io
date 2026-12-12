@@ -1,6 +1,6 @@
 {
-  "_client-DxUSZ68C.js": {
-    "file": "assets/client-DxUSZ68C.js",
+  "_client-C3TbO67j.js": {
+    "file": "assets/client-C3TbO67j.js",
     "name": "client",
     "isDynamicEntry": true,
     "imports": [
@@ -8,13 +8,13 @@
     ]
   },
   "index.html": {
-    "file": "assets/app-D6Bl4Z2A.js",
+    "file": "assets/app-CpRAvaS-.js",
     "name": "app",
     "src": "index.html",
     "isEntry": true,
     "dynamicImports": [
-      "_client-DxUSZ68C.js",
-      "_client-DxUSZ68C.js",
+      "_client-C3TbO67j.js",
+      "_client-C3TbO67j.js",
       "node_modules/posthog-js/dist/module.mjs"
     ],
     "css": [
