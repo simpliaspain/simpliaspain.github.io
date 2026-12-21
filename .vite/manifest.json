@@ -1,6 +1,6 @@
 {
-  "_client-CAmj8Imm.js": {
-    "file": "assets/client-CAmj8Imm.js",
+  "_client-Drx-uc3H.js": {
+    "file": "assets/client-Drx-uc3H.js",
     "name": "client",
     "isDynamicEntry": true,
     "imports": [
@@ -8,13 +8,13 @@
     ]
   },
   "index.html": {
-    "file": "assets/app-CGTALERS.js",
+    "file": "assets/app-BVTvZMGw.js",
     "name": "app",
     "src": "index.html",
     "isEntry": true,
     "dynamicImports": [
-      "_client-CAmj8Imm.js",
-      "_client-CAmj8Imm.js",
+      "_client-Drx-uc3H.js",
+      "_client-Drx-uc3H.js",
       "node_modules/posthog-js/dist/module.mjs"
     ],
     "css": [
