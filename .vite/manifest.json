@@ -1,6 +1,6 @@
 {
-  "_client-DB9Q21Ft.js": {
-    "file": "assets/client-DB9Q21Ft.js",
+  "_client-CkaCMbQ_.js": {
+    "file": "assets/client-CkaCMbQ_.js",
     "name": "client",
     "isDynamicEntry": true,
     "imports": [
@@ -8,13 +8,13 @@
     ]
   },
   "index.html": {
-    "file": "assets/app-Bl-Zp7c5.js",
+    "file": "assets/app-CjBlJVKM.js",
     "name": "app",
     "src": "index.html",
     "isEntry": true,
     "dynamicImports": [
-      "_client-DB9Q21Ft.js",
-      "_client-DB9Q21Ft.js",
+      "_client-CkaCMbQ_.js",
+      "_client-CkaCMbQ_.js",
       "node_modules/posthog-js/dist/module.mjs"
     ],
     "css": [
