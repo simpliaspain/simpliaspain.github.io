@@ -3,7 +3,8 @@
  * Sin cookies: la conversación se guarda solo en esta pestaña (sessionStorage) y se borra al cerrarla.
  * Si está puesto Cloudflare Turnstile, el primer mensaje lleva un token que da nuestra página
  * /chat/verificar/ en un marco invisible (SQL 294).
- * Fuente: entregas/2026-12-02-chat-web/chat/v1.js (repositorio de contexto de SimpliaSpain).
+ * Si la conversación la toma una persona del equipo desde el panel (SQL 629), sus mensajes llegan preguntando cada 5 s.
+ * Fuente: este archivo (public/chat/v1.js del repositorio websimpliaspain).
  */
 (function () {
   'use strict';
@@ -11,6 +12,7 @@
   window.__simpliaChat = true;
 
   var SUPA = 'https://gwibsjohvfxasslcrxuq.supabase.co/rest/v1/rpc/mt_chat_web_config';
+  var NUEVOS = SUPA.replace('mt_chat_web_config', 'mt_chat_web_nuevos');   // ¿ha escrito el equipo? (SQL 629)
   var LLAVE = 'sb_publishable_FAdZnCbOMYQTDJY-5ysSBg_FryJ_Z81'; // pública por diseño
   var API = 'https://simpliaspain-n8n.mruvi8.easypanel.host/webhook/mt/chat-web';
   var MAX = 1000;
@@ -81,6 +83,8 @@
       '.m{max-width:85%;padding:9px 12px;border-radius:14px;white-space:pre-wrap;word-wrap:break-word;overflow-wrap:anywhere}' +
       '.v{align-self:flex-end;background:' + color + ';color:' + tinta + ';border-bottom-right-radius:4px}' +
       '.a{align-self:flex-start;background:#fff;color:#0A0E1A;border:1px solid #E4E6EA;border-bottom-left-radius:4px}' +
+      '.e{align-self:flex-start;background:#0A0E1A;color:#fff;border-bottom-left-radius:4px}.e a{color:inherit}.e .quien{display:block;font-size:12px;font-weight:700;margin-bottom:2px}' +
+      '.boton.nuevo::after{content:"";position:absolute;top:2px;right:2px;width:14px;height:14px;border-radius:50%;background:#0A0E1A;border:2px solid #fff}' +
       '.a a{color:inherit;text-decoration:underline}.v a{color:inherit}' +
       '.aviso{align-self:center;font-size:13px;color:#6B7080;text-align:center}.aviso button{font:inherit;color:#0A0E1A;text-decoration:underline;background:none;border:0;cursor:pointer}' +
       '.sug{display:flex;flex-wrap:wrap;gap:6px;align-self:flex-start;max-width:92%}.sug button{font:inherit;font-size:13.5px;color:' + (claro(color) ? '#0A0E1A' : color) + ';background:#fff;border:1px solid ' + color + ';border-radius:999px;padding:6px 12px;cursor:pointer;text-align:left}.sug button:hover{background:#F0F4FA}.sug button:focus-visible{outline:3px solid ' + color + ';outline-offset:2px}' +
@@ -129,10 +133,12 @@
       var img = document.createElement('img'); img.className = 'logo'; img.alt = ''; img.src = cfg.logo; av.replaceWith(img);
     } else { av.className = 'ini'; av.textContent = titulo.charAt(0).toUpperCase(); }
 
-    // Texto con enlaces: solo http(s), sin HTML.
+    var en = /^en\b/i.test(document.documentElement.lang || '') && !/^es\b/i.test(navigator.language || '');
+    // Texto con enlaces: solo http(s), sin HTML. Rol: v = visitante, a = asistente, e = una persona del equipo.
     function burbuja(rol, texto) {
       var d = document.createElement('div');
-      d.className = 'm ' + (rol === 'v' ? 'v' : 'a');
+      d.className = 'm ' + (rol === 'v' || rol === 'e' ? rol : 'a');
+      if (rol === 'e') { var q = document.createElement('span'); q.className = 'quien'; q.textContent = en ? titulo + ' team' : 'Equipo de ' + titulo; d.appendChild(q); }
       String(texto).split(/(https?:\/\/[^\s<>"']+)/g).forEach(function (t, i) {
         if (i % 2) {
           var limpio = t.replace(/[.,;:!?)]+$/, ''), resto = t.slice(limpio.length);
@@ -154,7 +160,6 @@
     // conversación (el chat no recuerda a nadie entre pestañas, así que siempre es la primera vez).
     // El centro no lo puede quitar; la bienvenida sí la cambia.
     (function () {
-      var en = /^en\b/i.test(document.documentElement.lang || '') && !/^es\b/i.test(navigator.language || '');
       var d = document.createElement('div'); d.className = 'aviso';
       d.textContent = (en ? 'You are chatting with an AI assistant from ' + titulo + '. It can make mistakes: please confirm anything important with the team.'
                           : 'Hablas con un asistente de inteligencia artificial de ' + titulo + '. Puede equivocarse: confirma con el equipo lo importante.') + ' ';
@@ -165,9 +170,10 @@
       lista.appendChild(d);
     })();
     burbuja('a', String(cfg.bienvenida || 'Hola, ¿en qué te puedo ayudar?'));
-    est.mensajes.forEach(function (m) { burbuja(m.r, m.t); });
+    est.mensajes.forEach(function (m) { if (m.r === 'n') aviso(m.t); else burbuja(m.r, m.t); });
 
     var ocupado = false;
+    var eq = { puede: cfg.equipo === true, reloj: 0, ultima: Date.now(), pidiendo: false, intentos: 0, fallos: 0, estaba: false };
 
     // Preguntas sugeridas (las pone el cliente en su panel, hasta 4): solo antes de la primera pregunta.
     var sugs = Array.isArray(cfg.sugeridas) ? cfg.sugeridas.filter(function (x) { return typeof x === 'string' && x.trim(); }).slice(0, 4) : [];
@@ -224,6 +230,8 @@
       boton.setAttribute('aria-label', si ? 'Cerrar el chat' : 'Abrir el chat');
       if (window.innerWidth <= 480) boton.style.display = si ? 'none' : '';
       est.abierto = si; persistir();
+      if (si) { boton.classList.remove('nuevo'); eq.ultima = Date.now(); }
+      escuchar(500);
       if (si) { verificarYa(); lista.scrollTop = lista.scrollHeight; setTimeout(function () { area.focus(); }, 50); } else boton.focus();
     }
     boton.addEventListener('click', function () { abrir(!caja.classList.contains('abierta')); });
@@ -247,34 +255,109 @@
       if (cajaSug) { cajaSug.remove(); cajaSug = null; }
       burbuja('v', texto);
       est.mensajes.push({ r: 'v', t: texto }); persistir();
+      eq.ultima = Date.now(); eq.intentos = 0;
       pedir(texto);
     }
-    function pedir(texto, reintento) {
+    // seguir: el asistente ha vuelto y contesta lo que el visitante preguntó mientras le atendía el equipo.
+    function pedir(texto, reintento, seguir) {
       ocupado = true; enviar.disabled = true;
       var punto = document.createElement('div'); punto.className = 'escribe'; punto.innerHTML = '<i></i><i></i><i></i>';
-      punto.setAttribute('aria-label', 'Escribiendo'); lista.appendChild(punto); lista.scrollTop = lista.scrollHeight;
+      punto.setAttribute('aria-label', 'Escribiendo');
+      if (!est.equipo) { lista.appendChild(punto); lista.scrollTop = lista.scrollHeight; }   // con una persona no se sabe si está escribiendo
       conToken(function (token) {
         var ctl = window.AbortController ? new AbortController() : null;
         var reloj = setTimeout(function () { if (ctl) ctl.abort(); }, 60000);
         var cuerpo = { clave: clave, sesion: est.sesion, texto: texto, pagina: location.origin + location.pathname };
         if (token) cuerpo.token = token;
+        if (seguir) cuerpo.seguir = true;
         fetch(API, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=UTF-8' }, signal: ctl ? ctl.signal : undefined,
           body: JSON.stringify(cuerpo) })
           .then(function (r) { return r.json(); })
           .then(function (d) {
-            if (d && d.ok && d.texto) { est.verificada = true; burbuja('a', d.texto); est.mensajes.push({ r: 'a', t: d.texto }); persistir(); }
+            if (d && d.ok && d.humano) { if (d.tomada) atiende(true); }   // lo ha recibido el equipo
+            else if (d && d.ok && d.texto) { est.verificada = true; burbuja('a', d.texto); est.mensajes.push({ r: 'a', t: d.texto }); persistir(); }
+            else if (seguir) noSigue();
             else if (d && d.rechazo === 'verificar' && !reintento) { est.verificada = false; return 'otra vez'; }
             else if (d && d.rechazo === 'verificar') aviso('No he podido comprobar la conexión. Recarga la página y vuelve a intentarlo.');
             else if (d && d.rechazo === 'ritmo') aviso('Vas muy rápido. Espera unos segundos.', function () { pedir(texto); });
             else aviso('El chat no está disponible ahora mismo.');
           })
-          .catch(function () { aviso('No he podido enviar el mensaje.', function () { pedir(texto); }); })
+          .catch(function () { if (seguir) return noSigue(); aviso('No he podido enviar el mensaje.', function () { pedir(texto); }); })
           .then(function (otra) {
             clearTimeout(reloj); punto.remove(); ocupado = false; ajustar();
             if (otra === 'otra vez') pedir(texto, true);   // un segundo intento con un token nuevo
+            else { eq.ultima = Date.now(); escuchar(1000); }
           });
       });
     }
+
+    // ---- El equipo puede tomar el control desde su panel (SQL 629) ----
+    // Solo si el servidor lo permite (cfg.equipo) y con una conversación empezada: cada 5 s con el chat abierto o si
+    // le atiende una persona; cada 15 s si lo ha minimizado o mira otra pestaña. Tras 10 minutos sin usarlo deja de
+    // preguntar, y lo dice (para que nadie le escriba), hasta que se vuelva a usar.
+    function empezada() { return est.mensajes.some(function (m) { return m.r === 'v'; }); }
+    function toca() {
+      return eq.puede && empezada() && (est.equipo || Date.now() - eq.ultima < 600000);
+    }
+    function escuchar(ms) {
+      clearTimeout(eq.reloj);
+      if (!toca()) { if (eq.estaba && eq.puede) meVoy(); eq.estaba = false; return; }
+      eq.estaba = true;
+      var cada = est.equipo || (caja.classList.contains('abierta') && !document.hidden) ? 5000 : 15000;
+      if (eq.fallos) ms = Math.min(60000, cada * Math.pow(2, eq.fallos - 1));   // si no contesta, cada vez más despacio
+      eq.reloj = setTimeout(preguntar, ms || cada);
+    }
+    function meVoy() { try { llamar(true).catch(function () {}); } catch (e) { /* navegador viejo */ } }
+    function nota(t) { aviso(t); est.mensajes.push({ r: 'n', t: t }); persistir(); }
+    function rotulo() { $('.sub').textContent = est.equipo ? (en ? 'You are talking to the team' : 'Te atiende el equipo') : 'Asistente con IA'; }
+    function atiende(si) {
+      if (Boolean(est.equipo) === si) return;
+      est.equipo = si; persistir(); rotulo();
+      nota(si ? (en ? 'You are now talking to a person from the team.' : 'Ahora te atiende una persona del equipo.')
+              : (en ? 'The AI assistant is back.' : 'Vuelve a atenderte el asistente con IA.'));
+    }
+    // Como mucho 3 veces por pregunta, conteste lo que conteste (vuelve a 0 cuando el visitante escribe).
+    function seguir() { if (!ocupado && eq.intentos < 3) { eq.intentos++; pedir('', false, true); } }
+    function noSigue() {
+      if (eq.intentos >= 3 || !eq.puede) aviso('No he podido contestar a tu último mensaje. Escríbelo otra vez, por favor.');
+    }
+    function llamar(fuera, senal) {
+      return fetch(NUEVOS, { method: 'POST', keepalive: fuera, signal: senal, headers: { 'Content-Type': 'application/json', apikey: LLAVE },
+        body: JSON.stringify({ p_clave: clave, p_sesion: est.sesion, p_desde: est.ultimo || 0, p_fuera: fuera }) });
+    }
+    function preguntar() {
+      if (eq.pidiendo) return escuchar();
+      eq.pidiendo = true;
+      var ctl = window.AbortController ? new AbortController() : null, reloj = setTimeout(function () { if (ctl) ctl.abort(); }, 15000);
+      llamar(false, ctl ? ctl.signal : undefined).then(function (r) {
+        if (r.status === 404 && eq.fallos >= 2) return { ok: false };   // esa función ya no existe
+        return r.ok ? r.json() : null;
+      }).then(function (d) {
+        if (!d) { eq.fallos++; return; }   // un fallo suelto: se vuelve a preguntar
+        eq.fallos = 0;
+        if (!d.ok || d.apagado) {   // ya no se puede: se deja de preguntar (y si esperaba respuesta, se la da el asistente)
+          eq.puede = false; atiende(false);
+          if (d.seguir) seguir();
+          return;
+        }
+        if (d.tomada) atiende(true);
+        (Array.isArray(d.mensajes) ? d.mensajes : []).forEach(function (m) {
+          if (!(m.id > (est.ultimo || 0))) return;
+          est.ultimo = m.id; burbuja('e', m.texto); est.mensajes.push({ r: 'e', t: m.texto }); persistir();
+          eq.ultima = Date.now();
+          if (!caja.classList.contains('abierta')) { boton.classList.add('nuevo'); boton.setAttribute('aria-label', 'Abrir el chat: tienes un mensaje nuevo'); }
+        });
+        if (!d.tomada) atiende(false);
+        if (d.seguir) seguir();
+      }).catch(function () { eq.fallos++; }).then(function () { clearTimeout(reloj); eq.pidiendo = false; escuchar(); });
+    }
+    if (!eq.puede) est.equipo = false;
+    rotulo();
+    document.addEventListener('visibilitychange', function () { if (!document.hidden) { eq.ultima = Date.now(); escuchar(300); } });
+    // Al irse se dice, para que el equipo no le escriba a nadie. Si solo cambia de página, la siguiente vuelve a preguntar.
+    window.addEventListener('pagehide', function () { clearTimeout(eq.reloj); if (eq.puede && empezada()) meVoy(); });
+    window.addEventListener('pageshow', function (e) { if (e.persisted) escuchar(300); });
+    escuchar(500);
 
     // En el móvil el chat ocupa toda la pantalla: al cambiar de página empieza cerrado.
     if (est.abierto && !(window.matchMedia && window.matchMedia('(max-width: 480px)').matches)) abrir(true);
