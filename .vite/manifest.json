@@ -1,6 +1,6 @@
 {
-  "_client-B152QlRb.js": {
-    "file": "assets/client-B152QlRb.js",
+  "_client-CqFXGt6B.js": {
+    "file": "assets/client-CqFXGt6B.js",
     "name": "client",
     "isDynamicEntry": true,
     "imports": [
@@ -8,13 +8,13 @@
     ]
   },
   "index.html": {
-    "file": "assets/app-BDaKpyjw.js",
+    "file": "assets/app-DMLkn8-v.js",
     "name": "app",
     "src": "index.html",
     "isEntry": true,
     "dynamicImports": [
-      "_client-B152QlRb.js",
-      "_client-B152QlRb.js",
+      "_client-CqFXGt6B.js",
+      "_client-CqFXGt6B.js",
       "node_modules/posthog-js/dist/module.mjs"
     ],
     "css": [
