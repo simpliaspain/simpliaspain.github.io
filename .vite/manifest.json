@@ -1,6 +1,6 @@
 {
-  "_client-CkaCMbQ_.js": {
-    "file": "assets/client-CkaCMbQ_.js",
+  "_client-BU8RB0k5.js": {
+    "file": "assets/client-BU8RB0k5.js",
     "name": "client",
     "isDynamicEntry": true,
     "imports": [
@@ -8,13 +8,13 @@
     ]
   },
   "index.html": {
-    "file": "assets/app-CjBlJVKM.js",
+    "file": "assets/app-D51Snm6u.js",
     "name": "app",
     "src": "index.html",
     "isEntry": true,
     "dynamicImports": [
-      "_client-CkaCMbQ_.js",
-      "_client-CkaCMbQ_.js",
+      "_client-BU8RB0k5.js",
+      "_client-BU8RB0k5.js",
       "node_modules/posthog-js/dist/module.mjs"
     ],
     "css": [
