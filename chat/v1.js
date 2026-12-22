@@ -302,6 +302,8 @@
     // Solo si el servidor lo permite (cfg.equipo) y con una conversación empezada: cada 5 s con el chat abierto o si
     // le atiende una persona; cada 15 s si lo ha minimizado o mira otra pestaña. Tras 10 minutos sin usarlo deja de
     // preguntar, y lo dice (para que nadie le escriba), hasta que se vuelva a usar.
+    // Le hemos contestado: la conversación existe en el servidor (si lo ha rechazado, no hay nada que enseñar al equipo).
+    function contestada() { return est.mensajes.some(function (m) { return m.r === 'a' || m.r === 'e'; }); }
     function empezada() { return est.mensajes.some(function (m) { return m.r === 'v'; }); }
     function toca() {
       return eq.puede && empezada() && (est.equipo || Date.now() - eq.ultima < 600000);
@@ -324,7 +326,7 @@
               : (en ? 'The AI assistant is back.' : 'Vuelve a atenderte el asistente con IA.'));
     }
     // ---- «Hablar con una persona» (SQL 630) ----
-    // Sale con la conversación empezada. Avisa al equipo una vez cada 10 minutos; el asistente sigue contestando hasta
+    // Sale con la primera respuesta. Avisa al equipo una vez cada 10 minutos; el asistente sigue contestando hasta
     // que alguien toma el control. Si en 3 minutos no ha entrado nadie, se dice y se le pide el contacto.
     var PIDE_ESPERA = 180000, PIDE_OTRA = 600000, relojPide = 0, pidiendo = false;
     function pintaPide() {
@@ -334,7 +336,7 @@
       pide.textContent = est.pide ? (en ? 'Team notified' : 'Equipo avisado') : (en ? 'Talk to a person' : 'Hablar con una persona');
       pide.setAttribute('aria-disabled', String(Boolean(est.pide) || pidiendo));
       var foco = raiz.activeElement === pide;
-      pide.hidden = !eq.puede || !empezada() || Boolean(est.equipo) || (ocupado && !est.mensajes.some(function (m) { return m.r === 'a'; }));   // hasta la primera respuesta no hay conversación que enseñar
+      pide.hidden = !eq.puede || !contestada() || Boolean(est.equipo);
       if (foco && pide.hidden) area.focus();   // que el teclado no se quede en ninguna parte
       sepPide.hidden = pide.hidden || !enlaces.length;
       pie.hidden = pide.hidden && !enlaces.length;
