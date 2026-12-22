@@ -322,7 +322,7 @@
             else if (d && d.ok && d.texto) { est.verificada = true; burbuja('a', d.texto); est.mensajes.push({ r: 'a', t: d.texto }); persistir(); }
             else if (seguir) noSigue();
             else if (d && d.rechazo === 'verificar' && !reintento) { est.verificada = false; return 'otra vez'; }
-            else if (d && d.rechazo === 'verificar') aviso('No he podido comprobar la conexión. Recarga la página y vuelve a intentarlo.');
+            else if (d && d.rechazo === 'verificar') aviso('No he podido comprobar la conexión. Recarga la página o usa los datos de contacto de esta web.');
             else if (persona && d && d.rechazo === 'persona_no') { eq.puede = false; atiende(false); aviso(en ? 'This is not available right now.' : 'Ahora mismo no se puede pedir.'); }
             else if (persona) sinAviso();
             else if (d && d.rechazo === 'ritmo') aviso('Vas muy rápido. Espera unos segundos.', function () { pedir(texto); });
