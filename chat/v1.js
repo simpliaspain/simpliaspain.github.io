@@ -13,7 +13,6 @@
 
   var SUPA = 'https://gwibsjohvfxasslcrxuq.supabase.co/rest/v1/rpc/mt_chat_web_config';
   var NUEVOS = SUPA.replace('mt_chat_web_config', 'mt_chat_web_nuevos');   // ¿ha escrito el equipo? (SQL 629)
-  var PERSONA = SUPA.replace('mt_chat_web_config', 'mt_chat_web_persona');   // «Hablar con una persona» (SQL 630)
   var LLAVE = 'sb_publishable_FAdZnCbOMYQTDJY-5ysSBg_FryJ_Z81'; // pública por diseño
   var API = 'https://simpliaspain-n8n.mruvi8.easypanel.host/webhook/mt/chat-web';
   var MAX = 1000;
@@ -129,7 +128,7 @@
       var a = document.createElement('a'); a.href = e[1]; a.target = '_blank'; a.rel = 'noopener'; a.textContent = e[0]; pie.appendChild(a);
     });
     if (enlaces.length) pie.hidden = false;
-    // «Hablar con una persona» (SQL 630): va delante, igual de discreto. Lo enseña pintaPide().
+    // «Hablar con una persona» (SQL 630 y 631): va delante, igual de discreto. Lo enseña pintaPide().
     var pide = document.createElement('button'), sepPide = document.createElement('span');
     pide.type = 'button'; pide.hidden = sepPide.hidden = true; sepPide.textContent = '·'; sepPide.setAttribute('aria-hidden', 'true');
     pie.insertBefore(sepPide, pie.firstChild); pie.insertBefore(pide, sepPide);
@@ -160,6 +159,7 @@
       var d = document.createElement('div'); d.className = 'aviso'; d.textContent = texto + ' ';
       if (reintentar) { var b = document.createElement('button'); b.type = 'button'; b.textContent = 'Reintentar'; b.onclick = function () { d.remove(); reintentar(); }; d.appendChild(b); }
       lista.appendChild(d); lista.scrollTop = lista.scrollHeight;
+      return d;
     }
 
     // Aviso de IA (art. 50 del Reglamento de IA, 03/12/2026): fijo, encima de la bienvenida, en cada
@@ -266,34 +266,42 @@
       pintaPide();
     }
     // seguir: el asistente ha vuelto y contesta lo que el visitante preguntó mientras le atendía el equipo.
-    function pedir(texto, reintento, seguir) {
+    // persona: ha pulsado «Hablar con una persona» (sin IA; puede ser lo primero que hace).
+    function pedir(texto, reintento, seguir, persona) {
       ocupado = true; enviar.disabled = true;
       var punto = document.createElement('div'); punto.className = 'escribe'; punto.innerHTML = '<i></i><i></i><i></i>';
       punto.setAttribute('aria-label', 'Escribiendo');
-      if (!est.equipo) { lista.appendChild(punto); lista.scrollTop = lista.scrollHeight; }   // con una persona no se sabe si está escribiendo
+      if (!est.equipo && !persona) { lista.appendChild(punto); lista.scrollTop = lista.scrollHeight; }   // con una persona no se sabe si está escribiendo
       conToken(function (token) {
         var ctl = window.AbortController ? new AbortController() : null;
-        var reloj = setTimeout(function () { if (ctl) ctl.abort(); }, 60000);
+        var reloj = setTimeout(function () { if (ctl) ctl.abort(); }, persona ? 20000 : 60000);
         var cuerpo = { clave: clave, sesion: est.sesion, texto: texto, pagina: location.origin + location.pathname };
         if (token) cuerpo.token = token;
         if (seguir) cuerpo.seguir = true;
-        fetch(API, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=UTF-8' }, signal: ctl ? ctl.signal : undefined,
+        if (persona) cuerpo.persona = true;
+        fetch(API, { method: 'POST', keepalive: persona === true, headers: { 'Content-Type': 'text/plain;charset=UTF-8' }, signal: ctl ? ctl.signal : undefined,
           body: JSON.stringify(cuerpo) })
           .then(function (r) { return r.json(); })
           .then(function (d) {
-            if (d && d.ok && d.humano) { if (d.tomada) atiende(true); }   // lo ha recibido el equipo
+            if (d && d.ok && d.avisado) avisado();
+            else if (d && d.ok && d.humano) { if (d.tomada) atiende(true); }   // lo ha recibido el equipo
             else if (d && d.ok && d.texto) { est.verificada = true; burbuja('a', d.texto); est.mensajes.push({ r: 'a', t: d.texto }); persistir(); }
             else if (seguir) noSigue();
             else if (d && d.rechazo === 'verificar' && !reintento) { est.verificada = false; return 'otra vez'; }
             else if (d && d.rechazo === 'verificar') aviso('No he podido comprobar la conexión. Recarga la página y vuelve a intentarlo.');
+            else if (persona && d && d.rechazo === 'persona_no') { eq.puede = false; atiende(false); aviso(en ? 'This is not available right now.' : 'Ahora mismo no se puede pedir.'); }
+            else if (persona) sinAviso();
             else if (d && d.rechazo === 'ritmo') aviso('Vas muy rápido. Espera unos segundos.', function () { pedir(texto); });
             else aviso('El chat no está disponible ahora mismo.');
           })
-          .catch(function () { if (seguir) return noSigue(); aviso('No he podido enviar el mensaje.', function () { pedir(texto); }); })
+          .catch(function () { if (seguir) return noSigue(); if (persona) return sinAviso(); aviso('No he podido enviar el mensaje.', function () { pedir(texto); }); })
           .then(function (otra) {
-            clearTimeout(reloj); punto.remove(); ocupado = false; ajustar(); pintaPide();
-            if (otra === 'otra vez') pedir(texto, true);   // un segundo intento con un token nuevo
-            else { eq.ultima = Date.now(); escuchar(1000); }
+            clearTimeout(reloj); punto.remove(); ocupado = false; ajustar();
+            if (persona && otra !== 'otra vez') { pidiendo = false; if (!saliendo) { est.pidePend = false; persistir(); } }
+            pintaPide();
+            if (otra === 'otra vez') return pedir(texto, true, false, persona);   // un segundo intento con un token nuevo
+            eq.ultima = Date.now(); escuchar(1000);
+            if (pidiendo) mandaPersona();   // lo pulsó mientras contestaba el asistente
           });
       });
     }
@@ -302,8 +310,6 @@
     // Solo si el servidor lo permite (cfg.equipo) y con una conversación empezada: cada 5 s con el chat abierto o si
     // le atiende una persona; cada 15 s si lo ha minimizado o mira otra pestaña. Tras 10 minutos sin usarlo deja de
     // preguntar, y lo dice (para que nadie le escriba), hasta que se vuelva a usar.
-    // Le hemos contestado: la conversación existe en el servidor (si lo ha rechazado, no hay nada que enseñar al equipo).
-    function contestada() { return est.mensajes.some(function (m) { return m.r === 'a' || m.r === 'e'; }); }
     function empezada() { return est.mensajes.some(function (m) { return m.r === 'v'; }); }
     function toca() {
       return eq.puede && empezada() && (est.equipo || Date.now() - eq.ultima < 600000);
@@ -321,14 +327,15 @@
     function rotulo() { $('.sub').textContent = est.equipo ? (en ? 'You are talking to the team' : 'Te atiende el equipo') : 'Asistente con IA'; pintaPide(); }
     function atiende(si) {
       if (Boolean(est.equipo) === si) return;
-      est.equipo = si; if (si) est.pide = 0; persistir(); rotulo();
+      est.equipo = si; if (si) { est.pide = 0; est.pidePend = false; } persistir(); rotulo();
       nota(si ? (en ? 'You are now talking to a person from the team.' : 'Ahora te atiende una persona del equipo.')
               : (en ? 'The AI assistant is back.' : 'Vuelve a atenderte el asistente con IA.'));
     }
     // ---- «Hablar con una persona» (SQL 630) ----
-    // Sale con la primera respuesta. Avisa al equipo una vez cada 10 minutos; el asistente sigue contestando hasta
+    // Siempre a la vista: puede ser lo primero que hace el visitante. Avisa al equipo una vez cada 10 minutos; el asistente sigue contestando hasta
     // que alguien toma el control. Si en 3 minutos no ha entrado nadie, se dice y se le pide el contacto.
-    var PIDE_ESPERA = 180000, PIDE_OTRA = 600000, relojPide = 0, pidiendo = false;
+    var PIDE_ESPERA = 180000, PIDE_OTRA = 600000, relojPide = 0, pidiendo = false, saliendo = false, falloPide = null;
+    var PIDE_TEXTO = en ? 'I want to talk to a person' : 'Quiero hablar con una persona';
     function pintaPide() {
       clearTimeout(relojPide);
       var pasado = est.pide ? Date.now() - est.pide : 0;
@@ -336,7 +343,7 @@
       pide.textContent = est.pide ? (en ? 'Team notified' : 'Equipo avisado') : (en ? 'Talk to a person' : 'Hablar con una persona');
       pide.setAttribute('aria-disabled', String(Boolean(est.pide) || pidiendo));
       var foco = raiz.activeElement === pide;
-      pide.hidden = !eq.puede || !contestada() || Boolean(est.equipo);
+      pide.hidden = !eq.puede || Boolean(est.equipo);
       if (foco && pide.hidden) area.focus();   // que el teclado no se quede en ninguna parte
       sepPide.hidden = pide.hidden || !enlaces.length;
       pie.hidden = pide.hidden && !enlaces.length;
@@ -350,25 +357,29 @@
               : 'Ahora mismo no hay nadie libre. Si no lo has hecho ya, deja aquí tu correo o tu teléfono y te contactamos.');
       pintaPide();
     }
-    function pedirPersona() {
+    // Queda como un mensaje suyo y va por el mismo sitio que los demás. ya = true: el mensaje ya está puesto.
+    function pedirPersona(ya) {
       if (pidiendo || est.pide || est.equipo || !eq.puede) return;
       pidiendo = true; pintaPide(); eq.ultima = Date.now();
-      var ctl = window.AbortController ? new AbortController() : null, reloj = setTimeout(function () { if (ctl) ctl.abort(); }, 15000);
-      fetch(PERSONA, { method: 'POST', keepalive: true, signal: ctl ? ctl.signal : undefined, headers: { 'Content-Type': 'application/json', apikey: LLAVE },
-        body: JSON.stringify({ p_clave: clave, p_sesion: est.sesion }) })
-        .then(function (r) { return r.ok ? r.json() : null; })
-        .then(function (d) {
-          if (d && d.apagado) { eq.puede = false; atiende(false); return aviso(en ? 'This is not available right now.' : 'Ahora mismo no se puede pedir.'); }
-          if (!d || !d.ok) throw new Error('sin aviso');
-          if (d.tomada) return atiende(true);
-          if (est.equipo) return;   // han entrado mientras se avisaba
-          est.pide = Date.now(); est.pideDicho = false;
-          nota(en ? 'We have let the team know. If someone is free, they will answer you here. Meanwhile, you can keep asking or leave your email or phone number.'
-                  : 'Hemos avisado al equipo. Si alguien está libre, te contesta aquí. Mientras, puedes seguir preguntando o dejar tu correo o tu teléfono.');
-        })
-        .catch(function () { aviso(en ? 'We could not notify the team.' : 'No hemos podido avisar al equipo.', pedirPersona); })
-        .then(function () { clearTimeout(reloj); pidiendo = false; pintaPide(); escuchar(1000); });
+      if (falloPide) { falloPide.remove(); falloPide = null; }
+      if (cajaSug) { cajaSug.remove(); cajaSug = null; }
+      var ult = est.mensajes[est.mensajes.length - 1];
+      if (ya !== true && !(ult && ult.r === 'v' && ult.t === PIDE_TEXTO)) { burbuja('v', PIDE_TEXTO); est.mensajes.push({ r: 'v', t: PIDE_TEXTO }); }
+      est.pidePend = true; persistir();   // si cambia de página antes de que salga, la siguiente lo manda (el servidor no lo repite)
+      if (!ocupado) mandaPersona();   // si el asistente está contestando, sale al acabar
     }
+    function mandaPersona() {
+      if (est.equipo) { pidiendo = false; est.pidePend = false; persistir(); return pintaPide(); }   // han entrado mientras tanto
+      pedir(PIDE_TEXTO, false, false, true);
+    }
+    function avisado() {
+      est.verificada = true;
+      if (est.equipo) return;   // han entrado mientras se avisaba
+      est.pide = Date.now(); est.pideDicho = false;
+      nota(en ? 'We have let the team know. If someone is free, they will answer you here. Meanwhile, you can keep asking or leave your email or phone number.'
+              : 'Hemos avisado al equipo. Si alguien está libre, te contesta aquí. Mientras, puedes seguir preguntando o dejar tu correo o tu teléfono.');
+    }
+    function sinAviso() { falloPide = aviso(en ? 'We could not notify the team.' : 'No hemos podido avisar al equipo.', function () { pedirPersona(true); }); }
     pide.addEventListener('click', pedirPersona);
     // Como mucho 3 veces por pregunta, conteste lo que conteste (vuelve a 0 cuando el visitante escribe).
     function seguir() { if (!ocupado && eq.intentos < 3) { eq.intentos++; pedir('', false, true); } }
@@ -407,10 +418,11 @@
     }
     if (!eq.puede) est.equipo = false;
     rotulo();
+    if (est.pidePend) { if (eq.puede && !est.equipo && !est.pide) pedirPersona(true); else { est.pidePend = false; persistir(); } }
     document.addEventListener('visibilitychange', function () { if (!document.hidden) { eq.ultima = Date.now(); escuchar(300); } });
     // Al irse se dice, para que el equipo no le escriba a nadie. Si solo cambia de página, la siguiente vuelve a preguntar.
-    window.addEventListener('pagehide', function () { clearTimeout(eq.reloj); if (eq.puede && empezada()) meVoy(); });
-    window.addEventListener('pageshow', function (e) { if (e.persisted) escuchar(300); });
+    window.addEventListener('pagehide', function () { saliendo = true; clearTimeout(eq.reloj); if (eq.puede && empezada()) meVoy(); });
+    window.addEventListener('pageshow', function (e) { saliendo = false; if (e.persisted) escuchar(300); });
     escuchar(500);
 
     // En el móvil el chat ocupa toda la pantalla: al cambiar de página empieza cerrado.
